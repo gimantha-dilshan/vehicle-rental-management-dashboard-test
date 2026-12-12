@@ -43,14 +43,13 @@ public class Customer implements Serializable {
         this.name = name;
     }
 
-    public String getPhone() {
-        return phone;
-    }
-
     public void setPhone(String phone) {
+        if (!phone.matches("[0-9]+")) {
+            throw new IllegalArgumentException("Phone number must contain numbers only!");
+        }
         this.phone = phone;
     }
-
+    
     public String getLicenseNo() {
         return licenseNo;
     }
