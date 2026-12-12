@@ -9,11 +9,21 @@ public class Customer implements Serializable {
     private String phone;
     private String licenseNo;
 
-    public Customer(String nic, String name, String phone, String licenseNo) {
-        this.nic = nic;
-        this.name = name;
-        this.phone = phone;
-        this.licenseNo = licenseNo;
+   public Customer(String nic, String name, String phone, String licenseNo) {
+
+    if (!nic.matches("[0-9]+")) {
+        throw new IllegalArgumentException("NIC can only contain numbers only");
+    }
+
+    if (!phone.matches("[0-9]+")) {
+        throw new IllegalArgumentException("Phone number can only contain numbers only");
+    }
+
+    this.nic = nic;
+    this.name = name;
+    this.phone = phone;
+    this.licenseNo = licenseNo;
+       
     }
 
     public String getNIC() {
