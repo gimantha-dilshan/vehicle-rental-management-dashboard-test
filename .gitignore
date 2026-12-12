@@ -1,0 +1,14 @@
+# Compiled Java class files
+*.class
+
+# IDE build output
+out/
+bin/
+build/
+
+# Java temporary files
+*.tmp
+*.log
+
+# Runtime data file
+vehicle_rental.dat
