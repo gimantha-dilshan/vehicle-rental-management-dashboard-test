@@ -3,7 +3,6 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-// Simple Swing Login window that opens RentalGUI on successful login
 public class LoginGUI extends JFrame {
     private static final long serialVersionUID = 1L;
     private final RentalManager manager;
