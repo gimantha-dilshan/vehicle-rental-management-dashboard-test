@@ -364,11 +364,15 @@ public class RentalGUI extends JFrame {
                 showValidationError("Please complete all customer fields.");
                 continue;
             }
-            if (manager.addCustomer(new Customer(id, name, phone, license))) {
-                refreshAll();
-                return;
-            }
+            try {
+                if (manager.addCustomer(new Customer(id, name, phone, license))) {
+                    refreshAll();
+                    return;
+                }
                 showValidationError("That NIC is already registered.");
+            } catch (IllegalArgumentException ex) {
+                showValidationError(ex.getMessage());
+            }
         }
     }
 
@@ -531,12 +535,21 @@ public class RentalGUI extends JFrame {
         }
         String id = (String) customerTableModel.getValueAt(customerTable.convertRowIndexToModel(row), 0);
         String newPhone = JOptionPane.showInputDialog(this, "Enter new phone number:");
-        if (newPhone != null && !newPhone.trim().isEmpty()) {
-            Customer customer = manager.searchCustomer(id);
-            if (customer != null) {
-                manager.updateCustomerPhone(id, newPhone);
+        if (newPhone == null) {
+            return;
+        }
+        if (newPhone.trim().isEmpty()) {
+            showValidationError("Phone number cannot be empty.");
+            return;
+        }
+        try {
+            if (manager.updateCustomerPhone(id, newPhone)) {
                 refreshAll();
+            } else {
+                showValidationError("The selected customer could not be found.");
             }
+        } catch (IllegalArgumentException ex) {
+            showValidationError(ex.getMessage());
         }
     }
 
