@@ -199,7 +199,7 @@ public class RentalGUI extends JFrame {
         totalIncomeValue.setForeground(Theme.GREEN);
 
         recentRentalTableModel = new DefaultTableModel(
-                new String[]{"Rental ID", "Vehicle", "Customer", "From", "To", "Days", "Total Cost ($)", "Status"}, 0) {
+                new String[]{"Rental ID", "Vehicle", "Customer", "From", "To", "Days", "Total Cost (Rs.)", "Status"}, 0) {
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
@@ -234,7 +234,7 @@ public class RentalGUI extends JFrame {
 
     private JPanel createVehiclesPanel() {
         vehicleTableModel = new DefaultTableModel(
-            new String[]{"Number Plate", "Type", "Brand", "Model", "Rate ($/day)", "Mileage (km)",
+            new String[]{"Number Plate", "Type", "Brand", "Model", "Rate (Rs.)", "Mileage (km)",
                 "Engine (cc)", "Year", "Seats", "Cargo (kg)", "AC", "Status"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -361,7 +361,7 @@ public class RentalGUI extends JFrame {
 
     private JPanel createRentalsPanel() {
         rentalTableModel = new DefaultTableModel(
-                new String[]{"Rental ID", "Vehicle", "Customer", "From", "To", "Days", "Total Cost ($)", "Status"}, 0) {
+                new String[]{"Rental ID", "Vehicle", "Customer", "From", "To", "Days", "Total Cost (Rs.)", "Status"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -382,7 +382,7 @@ public class RentalGUI extends JFrame {
 
     private JPanel createRequestsPanel() {
         requestTableModel = new DefaultTableModel(
-                new String[]{"Rental ID", "Customer", "Phone", "Vehicle", "From", "To", "Days", "Total Cost ($)"}, 0) {
+                new String[]{"Rental ID", "Customer", "Phone", "Vehicle", "From", "To", "Days", "Total Cost (Rs.)"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -502,7 +502,7 @@ public class RentalGUI extends JFrame {
         form.add(brandField);
         form.add(new JLabel("Model:"));
         form.add(modelField);
-        form.add(new JLabel("Daily rate ($):"));
+        form.add(new JLabel("Daily rate (Rs.):"));
         form.add(rateField);
         form.add(new JLabel("Mileage (km):"));
         form.add(mileageField);
@@ -712,7 +712,7 @@ public class RentalGUI extends JFrame {
             return;
         }
         String id = (String) vehicleTableModel.getValueAt(vehicleTable.convertRowIndexToModel(row), 0);
-        String input = JOptionPane.showInputDialog(this, "Enter new daily rate ($):");
+        String input = JOptionPane.showInputDialog(this, "Enter new daily rate (Rs.):");
         if (input != null) {
             try {
                 double newRate = Double.parseDouble(input.trim());
@@ -929,7 +929,7 @@ public class RentalGUI extends JFrame {
             }
             vehicleTableModel.addRow(new Object[]{
                     vehicle.getNumberPlate(), vehicle.getVehicleType(), vehicle.getBrand(),
-                    vehicle.getModel(), vehicle.getDailyRate(), vehicle.getMileageKm(),
+                    vehicle.getModel(), String.format("%,.2f", vehicle.getDailyRate()), vehicle.getMileageKm(),
                     vehicle.getEngineCapacityCC(), vehicle.getManufacturedYear(),
                     seatingCapacity, cargoCapacity, airConditioning, vehicle.getStatus()
             });
@@ -980,7 +980,7 @@ public class RentalGUI extends JFrame {
                 rental.getStartDate().format(Theme.DATE),
                 rental.getEndDate().format(Theme.DATE),
                 rental.getDays(),
-                String.format("%.2f", rental.getTotalCost()),
+                String.format("%,.2f", rental.getTotalCost()),
                 rental.getStatus()
         };
     }
@@ -994,7 +994,7 @@ public class RentalGUI extends JFrame {
                 rental.getStartDate().format(Theme.DATE),
                 rental.getEndDate().format(Theme.DATE),
                 rental.getDays(),
-                String.format("%.2f", rental.getTotalCost())
+                String.format("%,.2f", rental.getTotalCost())
         };
     }
 

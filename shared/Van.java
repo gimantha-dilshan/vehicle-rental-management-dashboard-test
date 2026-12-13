@@ -20,9 +20,9 @@ public class Van extends Vehicle {
         return seats + " Seats, Cargo: " + cargoCapacityKg + " kg, AC: " + (hasAC ? "Yes" : "No");
     }
 
-    // Polymorphism: Van adds a $10/day insurance fee
+    // Polymorphism: Van adds a Rs. 2,000/day insurance fee
     public double calculateRentalCost(int days) {
-        return (getDailyRate() + 10.0) * days;
+        return (getDailyRate() + 2000.0) * days;
     }
 
     public double getCargoCapacityKg() {

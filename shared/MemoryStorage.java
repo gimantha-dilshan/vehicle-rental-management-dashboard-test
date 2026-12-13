@@ -11,10 +11,10 @@ public class MemoryStorage implements DataStorage {
     private int rentalCounter = 1;
 
     public MemoryStorage() {
-        vehicles.add(new Car("CAB-1234", "Toyota", "Corolla", 50.0, 42000, 1800, 2021, 5, true));
-        vehicles.add(new Van("WP-ABC-5678", "Toyota", "HiAce", 85.0, 68000, 2800, 2019, 12, 1200.0, true));
-        vehicles.add(new Motorbike("BJA-4321", "Yamaha", "MT-03", 30.0, 12500, 321, 2022));
-        vehicles.add(new CargoVehicle("WP-LOR-2468", "Isuzu", "Elf", 95.0, 90000, 3000, 2018, 2500.0));
+        vehicles.add(new Car("CAB-1234", "Toyota", "Corolla", 10000.0, 42000, 1800, 2021, 5, true));
+        vehicles.add(new Van("WP-ABC-5678", "Toyota", "HiAce", 17000.0, 68000, 2800, 2019, 12, 1200.0, true));
+        vehicles.add(new Motorbike("BJA-4321", "Yamaha", "MT-03", 6000.0, 12500, 321, 2022));
+        vehicles.add(new CargoVehicle("WP-LOR-2468", "Isuzu", "Elf", 19000.0, 90000, 3000, 2018, 2500.0));
 
         customers.add(new Customer("200012345678", "Kasun Perera", "0771234567", "DL-1001"));
         customers.add(new Customer("199876543210", "Nimali Silva", "0719876543", "DL-1002"));

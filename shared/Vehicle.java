@@ -104,6 +104,6 @@ public abstract class Vehicle implements Serializable {
     }
 
     public String toString() {
-        return numberPlate + " - " + brand + " " + model + " ($" + dailyRate + "/day)";
+        return numberPlate + " - " + brand + " " + model + " (Rs. " + dailyRate + "/day)";
     }
 }

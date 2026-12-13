@@ -42,8 +42,9 @@ public class Theme {
         FlatLightLaf.setup();
     }
 
+    // Every price in both apps is written here: Sri Lankan rupees
     public static String money(double amount) {
-        return (amount < 0 ? "-$" : "$") + String.format("%,.2f", Math.abs(amount));
+        return (amount < 0 ? "-Rs. " : "Rs. ") + String.format("%,.2f", Math.abs(amount));
     }
 
     public static JLabel label(String text, float size, boolean bold, Color color) {

@@ -243,7 +243,7 @@ public class CustomerGUI extends JFrame {
         top.add(search, BorderLayout.CENTER);
 
         Theme.styleTable(rentalTable);
-        int[] widths = {55, 130, 90, 90, 75, 150};
+        int[] widths = {50, 120, 85, 85, 115, 145};
         for (int i = 0; i < widths.length; i++) {
             rentalTable.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }

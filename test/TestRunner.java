@@ -47,17 +47,17 @@ public class TestRunner {
     }
 
     private static void testPricing() {
-        Vehicle car = new Car("T-1", "A", "B", 50, 0, 1000, 2020, 5, true);
-        Vehicle carNoAc = new Car("T-2", "A", "B", 50, 0, 1000, 2020, 5, false);
-        Vehicle van = new Van("T-3", "A", "B", 85, 0, 1000, 2020, 12, 1000, true);
-        Vehicle bike = new Motorbike("T-4", "A", "B", 30, 0, 300, 2020);
-        Vehicle cargo = new CargoVehicle("T-5", "A", "B", 95, 0, 3000, 2020, 2500);
-        check("Car with AC, 3 days = 165", car.calculateRentalCost(3) == 165);
-        check("Car without AC, 3 days = 150", carNoAc.calculateRentalCost(3) == 150);
-        check("Van, 3 days = 285", van.calculateRentalCost(3) == 285);
-        check("Motorbike, 4 days = 120 (no discount)", bike.calculateRentalCost(4) == 120);
-        check("Motorbike, 5 days = 142.50 (5% discount)", bike.calculateRentalCost(5) == 142.5);
-        check("Cargo vehicle, 2 days = 190", cargo.calculateRentalCost(2) == 190);
+        Vehicle car = new Car("T-1", "A", "B", 10000, 0, 1000, 2020, 5, true);
+        Vehicle carNoAc = new Car("T-2", "A", "B", 10000, 0, 1000, 2020, 5, false);
+        Vehicle van = new Van("T-3", "A", "B", 17000, 0, 1000, 2020, 12, 1000, true);
+        Vehicle bike = new Motorbike("T-4", "A", "B", 6000, 0, 300, 2020);
+        Vehicle cargo = new CargoVehicle("T-5", "A", "B", 19000, 0, 3000, 2020, 2500);
+        check("Car with AC, 3 days = 33000", car.calculateRentalCost(3) == 33000);
+        check("Car without AC, 3 days = 30000", carNoAc.calculateRentalCost(3) == 30000);
+        check("Van, 3 days = 57000", van.calculateRentalCost(3) == 57000);
+        check("Motorbike, 4 days = 24000 (no discount)", bike.calculateRentalCost(4) == 24000);
+        check("Motorbike, 5 days = 28500 (5% discount)", bike.calculateRentalCost(5) == 28500);
+        check("Cargo vehicle, 2 days = 38000", cargo.calculateRentalCost(2) == 38000);
     }
 
     private static void testValidation() {
@@ -100,10 +100,10 @@ public class TestRunner {
         check("Pending orders are not income", admin.getTotalRentalEarnings() == 0);
 
         Rental accepted = admin.acceptRental(first.getRentalId());
-        check("Accepting creates the bill", accepted != null && accepted.getBill().getTotalCost() == 165
-                && accepted.getBill().getBaseCost() == 150 && accepted.getBill().getAdjustment() == 15);
+        check("Accepting creates the bill", accepted != null && accepted.getBill().getTotalCost() == 33000
+                && accepted.getBill().getBaseCost() == 30000 && accepted.getBill().getAdjustment() == 3000);
         check("Vehicle is Rented", admin.searchVehicle("CAB-1234").getStatus().equals("Rented"));
-        check("Income is 165", admin.getTotalRentalEarnings() == 165);
+        check("Income is 33000", admin.getTotalRentalEarnings() == 33000);
         check("Same order cannot be accepted twice", admin.acceptRental(first.getRentalId()) == null);
         check("Second order for the same car cannot be accepted", admin.acceptRental(second.getRentalId()) == null);
         check("Refused order stays Pending", admin.searchRental(second.getRentalId()).getStatus().equals("Pending"));
@@ -113,16 +113,16 @@ public class TestRunner {
 
         Rental mine = booking.findMyRentals("901234567v", "0711111111").get(0);
         check("Customer sees Active and the bill", mine.getStatus().equals("Active")
-                && mine.getBill() != null && mine.getBill().getTotalCost() == 165);
+                && mine.getBill() != null && mine.getBill().getTotalCost() == 33000);
 
         check("Reject works", admin.rejectRental(second.getRentalId()));
         check("Customer sees Rejected", booking.findMyRentals("200098765432", "0722222222").get(0)
                 .getStatus().equals("Rejected"));
 
-        admin.updateVehicleRate("CAB-1234", 99);
+        admin.updateVehicleRate("CAB-1234", 19800);
         check("Old bill keeps its price after a rate change",
-                admin.searchRental(first.getRentalId()).getBill().getTotalCost() == 165);
-        admin.updateVehicleRate("CAB-1234", 50);
+                admin.searchRental(first.getRentalId()).getBill().getTotalCost() == 33000);
+        admin.updateVehicleRate("CAB-1234", 10000);
 
         check("Return works", admin.returnVehicle(first.getRentalId()));
         check("Cannot return twice", !admin.returnVehicle(first.getRentalId()));
@@ -175,7 +175,7 @@ public class TestRunner {
 
         Rental counter = admin.rentVehicle("BJA-4321", "200012345678", 5);
         check("Counter rental is Active with a bill", counter != null && counter.getStatus().equals("Active")
-                && counter.getBill().getTotalCost() == 142.5);
+                && counter.getBill().getTotalCost() == 28500);
         check("Rented vehicle cannot go to maintenance", !admin.setVehicleMaintenance("BJA-4321", true));
         check("Counter rental returned", admin.returnVehicle(counter.getRentalId()));
     }

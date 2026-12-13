@@ -40,7 +40,7 @@ but only one request can be accepted. The vehicle then stays Rented until it is 
 1. Create a free project at supabase.com and keep the database password safe.
 2. In **SQL Editor**, run `database/1_schema.sql`.
 3. In **SQL Editor**, paste `database/2_customer_login.sql`, change the password there, and run it.
-4. In **SQL Editor**, run `database/3_vehicle_photos.sql`.
+4. In **SQL Editor**, run `database/3_vehicle_photos.sql`. To add sample vehicles and customers, also run `database/4_sample_data.sql`.
 5. Press **Connect** and find the **Session pooler** details (host, port 5432, user `postgres.<project ref>`).
 6. Copy `db-admin.properties.example` to `db-admin.properties` and fill it in.
 7. Copy `db-customer.properties.example` to `db-customer.properties` and fill it in with the `customer_app` login.
@@ -60,12 +60,12 @@ The photo of the selected vehicle is shown below the table.
 `PhotoFile` shrinks the picture to 800 pixels and it is saved in the `vehicle_photos` table, so every customer
 app can show it. A vehicle without a photo shows a drawing.
 
-## Pricing (polymorphism)
+## Pricing in Sri Lankan rupees (polymorphism)
 
 | Vehicle | `calculateRentalCost(days)` |
 |---|---|
-| Car | daily rate x days, plus $5 per day with AC |
-| Van | (daily rate + $10 insurance) x days |
+| Car | daily rate x days, plus Rs. 1,000 per day with AC |
+| Van | (daily rate + Rs. 2,000 insurance) x days |
 | Motorbike | daily rate x days, 5% discount from 5 days |
 | Cargo Vehicle | daily rate x days |
 
