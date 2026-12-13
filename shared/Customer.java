@@ -11,15 +11,16 @@ public class Customer implements Serializable {
 
    public Customer(String nic, String name, String phone, String licenseNo) {
 
-    if (!nic.matches("[0-9]+")) {
-        throw new IllegalArgumentException("NIC can only contain numbers only");
+    // New NIC: 12 digits. Old NIC: 9 digits followed by V or X.
+    if (!nic.matches("[0-9]{12}|[0-9]{9}[VvXx]")) {
+        throw new IllegalArgumentException("NIC must be 12 digits, or 9 digits followed by V or X");
     }
 
     if (!phone.matches("[0-9]+")) {
-        throw new IllegalArgumentException("Phone number can only contain numbers only");
+        throw new IllegalArgumentException("Phone number must contain numbers only!");
     }
 
-    this.nic = nic;
+    this.nic = nic.toUpperCase();
     this.name = name;
     this.phone = phone;
     this.licenseNo = licenseNo;

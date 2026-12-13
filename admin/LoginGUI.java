@@ -5,6 +5,7 @@ import java.awt.event.ActionListener;
 
 // Simple Swing Login window that opens RentalGUI on successful login
 public class LoginGUI extends JFrame {
+    private static final long serialVersionUID = 1L;
     private final RentalManager manager;
     private JTextField usernameField = new JTextField(15);
     private JPasswordField passwordField = new JPasswordField(15);
@@ -16,17 +17,15 @@ public class LoginGUI extends JFrame {
     public LoginGUI(RentalManager manager) {
         this.manager = manager;
         setTitle("Vehicle Rental System - Login");
-        setSize(420, 300);
+        setSize(460, 340);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setResizable(false);
 
-        JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(12, 20, 20, 20));
+        JPanel panel = new JPanel(new GridLayout(4, 2, 10, 12));
 
-        JLabel heading = new JLabel("GD Vehicle Rentals", SwingConstants.CENTER);
-        heading.setFont(heading.getFont().deriveFont(Font.BOLD, 25f));
-        heading.setForeground(new Color(31, 41, 59));
+        JLabel heading = Theme.label("GD Vehicle Rentals", 25f, true, Color.WHITE);
+        heading.setHorizontalAlignment(SwingConstants.CENTER);
 
         panel.add(new JLabel("Username:"));
         panel.add(usernameField);
@@ -34,7 +33,8 @@ public class LoginGUI extends JFrame {
         panel.add(new JLabel("Password:"));
         panel.add(passwordField);
 
-        JButton loginBtn = new JButton("Login");
+        JButton loginBtn = Theme.primaryButton("Login");
+        getRootPane().setDefaultButton(loginBtn); // Enter key logs in
         JButton clearBtn = new JButton("Clear");
         panel.add(loginBtn);
         panel.add(clearBtn);
@@ -57,9 +57,11 @@ public class LoginGUI extends JFrame {
 
         JPanel content = new JPanel(new BorderLayout());
         JPanel headingArea = new JPanel(new BorderLayout());
-        headingArea.setBorder(BorderFactory.createEmptyBorder(18, 20, 12, 20));
+        headingArea.setBackground(Theme.NAVY);
+        headingArea.setBorder(BorderFactory.createEmptyBorder(22, 20, 22, 20));
         headingArea.add(heading, BorderLayout.CENTER);
         content.add(headingArea, BorderLayout.NORTH);
+        panel.setBorder(BorderFactory.createEmptyBorder(22, 32, 20, 32));
         content.add(panel, BorderLayout.CENTER);
         add(content);
     }
@@ -69,10 +71,15 @@ public class LoginGUI extends JFrame {
         String pass = new String(passwordField.getPassword());
 
         if (user.equals("admin") && pass.equals("1234")) {
-            dispose(); // Close login window
-            RentalManager activeManager = manager == null ? new RentalManager() : manager;
-            RentalGUI dashboard = new RentalGUI(activeManager);
-            dashboard.setVisible(true);
+            try {
+                RentalManager activeManager = manager == null
+                        ? new RentalManager(StorageFactory.open("db-admin.properties")) : manager;
+                RentalGUI dashboard = new RentalGUI(activeManager);
+                dispose(); // Close login window
+                dashboard.setVisible(true);
+            } catch (StorageException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Cannot open", JOptionPane.ERROR_MESSAGE);
+            }
         } else {
             JOptionPane.showMessageDialog(this, "Invalid username or password!");
         }

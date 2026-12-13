@@ -1,38 +1,50 @@
+import java.awt.image.BufferedImage;
+import java.time.LocalDate;
 import java.util.ArrayList;
 
-// Manages Vehicles, Customers, and Rentals using ArrayLists and simple loops
+// Manages Vehicles, Customers, and Rentals using ArrayLists and simple loops.
+// Every change is saved through DataStorage first, then the lists are loaded again.
 public class RentalManager {
+    private final DataStorage storage; // Abstraction: any class that implements DataStorage
     private ArrayList<Vehicle> vehicles = new ArrayList<>();
     private ArrayList<Customer> customers = new ArrayList<>();
     private ArrayList<Rental> rentals = new ArrayList<>();
-    private int rentalCounter = 1;
 
-    public RentalManager() {
-        DataStore.RentalData savedData = DataStore.load();
-        if (savedData != null && savedData.getVehicles() != null
-                && savedData.getCustomers() != null && savedData.getRentals() != null) {
-            vehicles = savedData.getVehicles();
-            customers = savedData.getCustomers();
-            rentals = savedData.getRentals();
-            rentalCounter = savedData.getRentalCounter();
-        } else {
-            loadSampleData();
-            saveData();
+    // Holds one full copy of the data, so it can be loaded on a background thread
+    public static class RentalData {
+        private final ArrayList<Vehicle> vehicles;
+        private final ArrayList<Customer> customers;
+        private final ArrayList<Rental> rentals;
+
+        private RentalData(DataStorage storage) {
+            this.vehicles = storage.loadVehicles();
+            this.customers = storage.loadCustomers();
+            this.rentals = storage.loadRentals();
         }
     }
 
-    private void loadSampleData() {
-        vehicles.add(new Car("CAB-1234", "Toyota", "Corolla", 50.0, 42000, 1800, 2021, 5, true));
-        vehicles.add(new Van("WP-ABC-5678", "Toyota", "HiAce", 85.0, 68000, 2800, 2019, 12, 1200.0, true));
-        vehicles.add(new Motorbike("BJA-4321", "Yamaha", "MT-03", 30.0, 12500, 321, 2022));
-        vehicles.add(new CargoVehicle("WP-LOR-2468", "Isuzu", "Elf", 95.0, 90000, 3000, 2018, 2500.0));
-
-        customers.add(new Customer("200012345678", "Kasun Perera", "0771234567", "DL-1001"));
-        customers.add(new Customer("199876543210", "Nimali Silva", "0719876543", "DL-1002"));
+    public RentalManager(DataStorage storage) {
+        this.storage = storage;
+        reload();
     }
 
-    private boolean saveData() {
-        return DataStore.save(vehicles, customers, rentals, rentalCounter);
+    public boolean isDemo() {
+        return storage instanceof MemoryStorage;
+    }
+
+    /** Reads the newest data without changing the lists. Safe to call from a background thread. */
+    public RentalData loadLatest() {
+        return new RentalData(storage);
+    }
+
+    public void useData(RentalData data) {
+        vehicles = data.vehicles;
+        customers = data.customers;
+        rentals = data.rentals;
+    }
+
+    private void reload() {
+        useData(loadLatest());
     }
 
     // --- VEHICLE CRUD ---
@@ -40,9 +52,23 @@ public class RentalManager {
         if (searchVehicle(v.getNumberPlate()) != null) {
             return false; // Duplicate number plate
         }
-        vehicles.add(v);
-        saveData();
+        storage.addVehicle(v);
+        reload();
         return true;
+    }
+
+    public boolean saveVehiclePhoto(String numberPlate, byte[] photo) {
+        Vehicle vehicle = searchVehicle(numberPlate);
+        if (vehicle == null) {
+            return false;
+        }
+        storage.savePhoto(vehicle.getNumberPlate(), photo);
+        return true;
+    }
+
+    /** Returns null if the vehicle has no photo. */
+    public BufferedImage getVehiclePhoto(String numberPlate) {
+        return PhotoFile.read(storage.loadPhoto(numberPlate));
     }
 
     public ArrayList<Vehicle> getVehicles() {
@@ -74,9 +100,9 @@ public class RentalManager {
 
     public boolean deleteVehicle(String vehicleId) {
         Vehicle v = searchVehicle(vehicleId);
-        if (v != null && v.getStatus().equals("Available")) {
-            vehicles.remove(v);
-            saveData();
+        if (v != null && v.getStatus().equals("Available") && !hasRentals(v)) {
+            storage.deleteVehicle(v.getNumberPlate());
+            reload();
             return true;
         }
         return false;
@@ -85,8 +111,8 @@ public class RentalManager {
     public boolean updateVehicleRate(String numberPlate, double newRate) {
         Vehicle vehicle = searchVehicle(numberPlate);
         if (vehicle != null && newRate > 0) {
-            vehicle.setDailyRate(newRate);
-            saveData();
+            storage.updateVehicleRate(vehicle.getNumberPlate(), newRate);
+            reload();
             return true;
         }
         return false;
@@ -95,8 +121,8 @@ public class RentalManager {
     public boolean updateVehicleMileage(String numberPlate, double mileage) {
         Vehicle vehicle = searchVehicle(numberPlate);
         if (vehicle != null && mileage >= 0) {
-            vehicle.setMileageKm(mileage);
-            saveData();
+            storage.updateVehicleMileage(vehicle.getNumberPlate(), mileage);
+            reload();
             return true;
         }
         return false;
@@ -107,9 +133,10 @@ public class RentalManager {
         if (vehicle == null || "Rented".equals(vehicle.getStatus())) {
             return false;
         }
-        vehicle.setStatus(inMaintenance ? "Maintenance" : "Available");
-        saveData();
-        return true;
+        boolean changed = storage.updateVehicleStatus(vehicle.getNumberPlate(), vehicle.getStatus(),
+                inMaintenance ? "Maintenance" : "Available");
+        reload();
+        return changed;
     }
 
     // --- CUSTOMER CRUD ---
@@ -117,8 +144,8 @@ public class RentalManager {
         if (searchCustomer(c.getNIC()) != null) {
             return false;
         }
-        customers.add(c);
-        saveData();
+        storage.addCustomer(c);
+        reload();
         return true;
     }
 
@@ -143,21 +170,21 @@ public class RentalManager {
         }
         for (int i = 0; i < rentals.size(); i++) {
             Rental r = rentals.get(i);
-            if (r.getCustomer().getNIC().equalsIgnoreCase(customerId)
-                    && r.getStatus().equals("Active")) {
-                return false; // Cannot delete customer with active rental
+            if (r.getCustomer().getNIC().equalsIgnoreCase(customerId)) {
+                return false; // Keep customers with rental history, because their bills need them
             }
         }
-        customers.remove(c);
-        saveData();
+        storage.deleteCustomer(c.getNIC());
+        reload();
         return true;
     }
 
     public boolean updateCustomerPhone(String nic, String newPhone) {
         Customer customer = searchCustomer(nic);
         if (customer != null && newPhone != null && !newPhone.trim().isEmpty()) {
-            customer.setPhone(newPhone.trim());
-            saveData();
+            customer.setPhone(newPhone.trim()); // the setter checks the format
+            storage.updateCustomerPhone(customer.getNIC(), newPhone.trim());
+            reload();
             return true;
         }
         return false;
@@ -175,21 +202,64 @@ public class RentalManager {
             return null;
         }
 
-        String rentalId = "R" + String.format("%03d", rentalCounter++);
-        Rental rental = new Rental(rentalId, v, c, days);
-        v.setStatus("Rented");
-        rentals.add(rental);
-        saveData();
-        return rental;
+        Rental rental = new Rental(storage.nextRentalId(), v, c, days);
+        boolean saved = storage.addRental(rental);
+        reload();
+        return saved ? rental : null;
+    }
+
+    // Accepts an online order. The rental creates its own bill.
+    public Rental acceptRental(String rentalId) {
+        Rental rental = searchRental(rentalId);
+        if (rental == null || !rental.getStatus().equals("Pending")) {
+            return null;
+        }
+        boolean accepted = storage.acceptRental(rental);
+        if (accepted) {
+            rental.accept(LocalDate.now());
+        }
+        reload();
+        return accepted ? rental : null;
+    }
+
+    public boolean rejectRental(String rentalId) {
+        Rental rental = searchRental(rentalId);
+        if (rental == null || !rental.getStatus().equals("Pending")) {
+            return false;
+        }
+        boolean rejected = storage.rejectRental(rental);
+        if (rejected) {
+            rental.setStatus("Rejected");
+        }
+        reload();
+        return rejected;
     }
 
     public boolean returnVehicle(String rentalId) {
+        Rental rental = searchRental(rentalId);
+        if (rental == null || !rental.getStatus().equals("Active")) {
+            return false;
+        }
+        boolean returned = storage.returnRental(rental);
+        if (returned) {
+            rental.setStatus("Returned");
+        }
+        reload();
+        return returned;
+    }
+
+    public Rental searchRental(String rentalId) {
         for (int i = 0; i < rentals.size(); i++) {
-            Rental r = rentals.get(i);
-            if (r.getRentalId().equalsIgnoreCase(rentalId) && r.getStatus().equals("Active")) {
-                r.setStatus("Returned");
-                r.getVehicle().setStatus("Available");
-                saveData();
+            if (rentals.get(i).getRentalId().equalsIgnoreCase(rentalId)) {
+                return rentals.get(i);
+            }
+        }
+        return null;
+    }
+
+    private boolean hasRentals(Vehicle vehicle) {
+        for (int i = 0; i < rentals.size(); i++) {
+            if (rentals.get(i).getVehicle().getNumberPlate().equals(vehicle.getNumberPlate())) {
                 return true;
             }
         }
@@ -203,7 +273,10 @@ public class RentalManager {
     public double getTotalRentalEarnings() {
         double total = 0.0;
         for (int i = 0; i < rentals.size(); i++) {
-            total += rentals.get(i).getTotalCost();
+            // Only accepted rentals have a bill, so pending and rejected orders are not income
+            if (rentals.get(i).getBill() != null) {
+                total += rentals.get(i).getBill().getTotalCost();
+            }
         }
         return total;
     }

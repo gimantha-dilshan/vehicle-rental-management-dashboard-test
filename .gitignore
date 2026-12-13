@@ -10,5 +10,6 @@ build/
 *.tmp
 *.log
 
-# Runtime data file
-vehicle_rental.dat
+# Database passwords - never commit these
+db-admin.properties
+db-customer.properties
